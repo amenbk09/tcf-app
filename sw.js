@@ -1,5 +1,5 @@
 // Réseau d'abord, copie locale si le réseau manque.
-const CACHE = "tcf-app-1", FICHIERS = ["./", "manifest.webmanifest", "icone-180.png", "icone-512.png"];
+const CACHE = "tcf-app-2", FICHIERS = ["./", "manifest.webmanifest", "icone-180.png", "icone-512.png"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHIERS)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith("tcf-app-") && n !== CACHE).map((n) => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {

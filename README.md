@@ -1,5 +1,6 @@
 # tcf-app
 
-Application personnelle de révision du TCF Canada. Maquette du lot 0.
+Application personnelle de révision du TCF Canada.
 
-Les textes écrits dans l'application restent dans le navigateur du téléphone.
+- `index.html` : l'application. Les copies, photos et corrections restent sur le téléphone ; une copie ou une photo n'est envoyée au correcteur que pour être lue ou corrigée.
+- `relais/` : le correcteur, à déployer sur Cloudflare Workers (dossier racine `relais`, secret `CODE_ACCES`). Tests : `npm test` dans `relais/`.

@@ -1,0 +1,9 @@
+{
+  "name": "tcf-relais",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "ai": { "binding": "AI" },
+  "vars": { "ORIGINE": "https://amenbk09.github.io" },
+  "observability": { "enabled": true }
+}
