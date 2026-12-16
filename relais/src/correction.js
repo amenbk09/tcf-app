@@ -108,7 +108,7 @@ export async function verifier(ai, erreurs, copie) {
   return erreurs.map((e, i) => {
     const v = avis.map((a) => a?.[String(i + 1)]).filter((x) => x === "faute" || x === "correct");
     return { ...e, oui: v.filter((x) => x === "faute").length, non: v.filter((x) => x === "correct").length };
-  }).filter((e) => !(e.non >= 2 || (e.non === 1 && !e.confirmee))).map(({ oui, non, ...e }) => ({ ...e, confirmee: oui >= 1 && non === 0 }));
+  }).filter((e) => e.non === 0).map(({ oui, non, ...e }) => ({ ...e, confirmee: oui === 2 || (oui === 1 && e.confirmee) })); // au moindre désaccord, on ne montre pas : une fausse correction fait plus de mal qu'un oubli
 }
 
 export function fusionner(passes, d) {
@@ -163,7 +163,7 @@ export async function corriger(ai, d) {
 // Explications et conseils écrits après coup, à partir des seules fautes vérifiées.
 async function bilan(ai, r, d) {
   const sys = `Tu es professeur de français et tu tutoies ton élève, qui vise 20 sur 20 au TCF Canada. La note est déjà décidée : ne la discute pas. Explique-la avec la copie, la liste de fautes vérifiées et les règles. Ne cite aucune autre faute de langue : si la liste est vide, dis que la langue est correcte et parle de richesse et de précision. Chaque conseil est concret, propre à cette copie, et donne un exemple court. Réponds par un seul objet JSON : {"linguistique":"une phrase","pragmatique":"une phrase","sociolinguistique":"une phrase","conseils":["","",""]}`;
-  const info = `${dossier(d)}\n\nNOTES : langue ${r.notes.linguistique.note}, plan et idées ${r.notes.pragmatique.note}, ton et registre ${r.notes.sociolinguistique.note}. Global ${r.note} sur 20, niveau ${r.cecrl}.\nFAUTES VÉRIFIÉES : ${r.erreurs.map((e) => `« ${e.extrait} » → « ${e.correction} »`).join(" ; ") || "aucune"}.\nRÈGLES : ${r.regles.map((x) => `${x.nom} : ${x.etat}`).join(" ; ")}.`;
+  const info = `${dossier(d)}\n\nNOTES : langue ${r.notes.linguistique.note}, plan et idées ${r.notes.pragmatique.note}, ton et registre ${r.notes.sociolinguistique.note}. Global ${r.note} sur 20, niveau ${r.cecrl}.\nFAUTES VÉRIFIÉES : ${r.erreurs.filter((e) => e.confirmee).map((e) => `« ${e.extrait} » → « ${e.correction} »`).join(" ; ") || "aucune"}.\nRÈGLES : ${r.regles.map((x) => `${x.nom} : ${x.etat}`).join(" ; ")}.`;
   const o = await demander(ai, [{ role: "system", content: sys }, { role: "user", content: info }], 3000).catch(() => null);
   if (o) {
     for (const c of CRITERES) if (court(o[c])) r.notes[c].raison = court(o[c]);
