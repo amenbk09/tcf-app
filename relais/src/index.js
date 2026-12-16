@@ -38,6 +38,8 @@ export default {
         if (typeof d.image !== "string" || !d.image.startsWith("data:image/jpeg;base64,")) return non("photo", "Photo manquante.", 400);
         const r = await env.AI.run(LECTEUR, { max_tokens: 1200, temperature: 0, messages: [{ role: "system", content: LIRE }, { role: "user", content: [{ type: "text", text: "Transcris cette page." }, { type: "image_url", image_url: { url: d.image } }] }] });
         const t = texteDe(r).trim().replace(/^```\w*\n?|```$/g, "").trim();
+        const trous = (t.match(/\[illisible\]/gi) || []).length, lus = compter(t.replace(/\[illisible\]/gi, " "));
+        if (trous > 3 && trous > lus / 2) return non("vide", "Photo illisible. Reprends-la bien à plat, de près et avec plus de lumière.", 422);
         return !t || /^\[vide\]\.?$/i.test(t) ? non("vide", "Aucun texte manuscrit trouvé sur cette photo.", 422) : rep({ texte: t });
       }
       if (route === "/corriger") {
