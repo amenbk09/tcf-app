@@ -78,7 +78,7 @@ const fmt=s=>{const a=Math.abs(s);return(s<0?'+':'')+Math.floor(a/60)+':'+String
 const modeSeg=()=>`<div class="seg" role="group" aria-label="Mode">${[['normal','Mode normal'],['intense','Mode intense']].map(m=>`<button data-a="mode" data-v="${m[0]}" aria-pressed="${S.mode===m[0]}">${m[1]}</button>`).join('')}</div>`;
 const top=(t,b,x='')=>`<header class="top"><a class="back" href="#${b}" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="var(--ink)"/></svg></a><b>${t}</b>${x}</header>`;
 key=t=>t+'.'+S.pick[t],draftKey=t=>'txt.'+key(t),draft=t=>db.get(draftKey(t),'');
-const RELAIS='',relais=()=>(db.get('relais','')||RELAIS).replace(/\/+$/,'');
+const RELAIS='https://tcf-relais.activerwindows09.workers.dev',relais=()=>(RELAIS||db.get('relais','')).replace(/\/+$/,'');
 const sujet=t=>{const p=S.pick[t];if(p==='p'){const x=db.get('perso.'+t,{});return{titre:'Mon propre sujet',consigne:x.c||'',doc1:x.a||'',doc2:x.b||'',perso:true}}const q=Q[t][p];return{titre:q[0],consigne:t===3?q[0]+'. Résume les deux points de vue, puis donne ton avis.':q[1],vue:q[1],page:q[2],doc1:q[3]||'',doc2:q[4]||''}};
 const PG={};let idb;const base=()=>idb??=new Promise((y,n)=>{const o=indexedDB.open('tcf',1);o.onupgradeneeded=()=>o.result.createObjectStore('pages');o.onsuccess=()=>y(o.result);o.onerror=()=>n(o.error)});
 const keep=k=>base().then(d=>{const s=d.transaction('pages','readwrite').objectStore('pages');PG[k]?.length?s.put(PG[k],k):s.delete(k)}).catch(()=>{});
